@@ -1,129 +1,574 @@
 <!DOCTYPE html>
+
 <html lang="es">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Flame Burger - Hamburguesas a la llama en Montevideo">
-<meta name="theme-color" content="#140a1a">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<meta
+    name="description"
+    content="Flame Burger - Hamburguesas a la llama en Montevideo"
+>
+
 <title>Flame Burger | Hamburguesas a la llama</title>
-<script>document.documentElement.classList.add("js")</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+
+<link
+    rel="stylesheet"
+    href="css/style.css"
+>
+
+
 </head>
+
 <body>
-<div class="progreso" id="progreso"></div>
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
 
 <header class="header">
-  <a href="/" class="logo"><img src="../img/fondo.jpeg" alt="Flame Burger" class="logo-image"><span class="logo-texto">Flame Burger</span></a>
-  <div class="header-right">
-    <div class="estado-local"><span class="estado-punto"></span><span>Abierto</span></div>
-    <button id="abrirCarrito" class="cart-button" type="button" aria-label="Abrir carrito">
-      <svg class="cart-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
-      <span class="cart-text">Carrito</span>
-      <span id="cantidadCarrito">0</span>
+<a
+    href="/"
+    class="logo"
+>
+
+    <img
+        src="../img/fondo.jpeg"
+        alt="Flame Burger"
+        class="logo-image"
+    >
+
+</a>
+
+
+<div class="header-right">
+
+
+    <div class="estado-local">
+
+        <span class="estado-punto"></span>
+
+        <span>
+            Abierto
+        </span>
+
+    </div>
+
+
+    <button
+        id="abrirCarrito"
+        class="cart-button"
+        type="button"
+        aria-label="Abrir carrito"
+    >
+
+        <span class="cart-icon">
+            🛒
+        </span>
+
+        <span class="cart-text">
+            Carrito
+        </span>
+
+        <span id="cantidadCarrito">
+            0
+        </span>
+
     </button>
-  </div>
-</header>
 
-<main>
-<section class="hero">
-  <div class="hero-overlay"></div>
-  <div class="embers" id="embers" aria-hidden="true"></div>
-  <div class="hero-content">
-    <span class="hero-tag">Hamburguesas a la llama</span>
-    <h1><span class="ln"><span>Encendemos</span></span><span class="ln fuego"><span>tu antojo.</span></span></h1>
-    <p>Hamburguesas hechas a la llama, <br class="hero-break">con sabor que no se olvida.</p>
-    <div class="hero-buttons">
-      <a href="#menu" class="hero-button"><span>Pedir ahora</span><span class="flecha">→</span></a>
-      <a href="#info" class="hero-link">Conocé Flame Burger</a>
-    </div>
-  </div>
-  <div class="hero-art" id="heroArt"><div class="hero-art-in"><img src="../img/fondo.jpeg" alt="Logo de Flame Burger con una hamburguesa y llamas"></div></div>
-</section>
 
-<div class="cinta" aria-hidden="true"><div class="cinta-in">
-  <span>Hecho a la llama</span><span>Siempre al momento</span><span>Montevideo</span><span>Pedí online</span>
-  <span>Hecho a la llama</span><span>Siempre al momento</span><span>Montevideo</span><span>Pedí online</span>
-  <span>Hecho a la llama</span><span>Siempre al momento</span><span>Montevideo</span><span>Pedí online</span>
-  <span>Hecho a la llama</span><span>Siempre al momento</span><span>Montevideo</span><span>Pedí online</span>
-</div></div>
-
-<section id="menu" class="menu-section">
-  <div class="menu-header">
-    <div class="section-title reveal">
-      <h2>Elegí tu favorita.</h2>
-      <p>Todo preparado al momento.</p>
-    </div>
-    <div class="menu-decoration" aria-hidden="true"><svg viewBox="0 0 24 24" width="56" height="56" fill="currentColor"><path d="M12 2s5.500 4.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2.200 1.100-3.800 2.200-4.900.1 2.100 1 3.200 2.100 3.200C10.500 7.500 10.300 5 12 2z"/></svg></div>
-  </div>
-
-  <div id="categoriasMenu" class="categorias-menu">
-    <button class="categoria-btn active" data-categoria="todas" type="button">Todos</button>
-  </div>
-
-  <div id="productos" class="productos-grid">
-    <div class="loading-productos"><div class="loading-icon">🔥</div><p>Cargando menú...</p></div>
-  </div>
-</section>
-
-<section id="info" class="info-section">
-  <div class="info-container">
-    <div class="info-content reveal">
-      <h2>El fuego es <br>nuestro ingrediente.</h2>
-      <p>Burgers hechas con ingredientes seleccionados y cocinadas a la llama para conseguir ese sabor único que nos caracteriza.</p>
-      <div class="info-details">
-        <div class="info-item">
-          <span class="info-item-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-          <div><strong>Montevideo</strong><span>Uruguay</span></div>
-        </div>
-        <div class="info-item">
-          <span class="info-item-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2s5.500 4.500 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2.200 1.100-3.800 2.200-4.900.1 2.100 1 3.200 2.100 3.200C10.500 7.500 10.300 5 12 2z"/></svg></span>
-          <div><strong>Hecho a la llama</strong><span>Siempre al momento</span></div>
-        </div>
-      </div>
-    </div>
-    <div class="info-fire reveal"><div class="info-fire-ring"><img src="../img/fondo.jpeg" alt="" loading="lazy"></div></div>
-  </div>
-</section>
-</main>
-
-<div id="carritoOverlay" class="carrito-overlay">
-  <div class="carrito">
-    <div class="carrito-header">
-      <div><span class="carrito-label">Tu pedido</span><h2>Carrito</h2></div>
-      <button id="cerrarCarrito" type="button" aria-label="Cerrar carrito">×</button>
-    </div>
-    <div id="itemsCarrito" class="items-carrito"></div>
-    <div class="carrito-footer">
-      <div class="total-carrito">
-        <div><span>Total del pedido</span><small>Impuestos incluidos</small></div>
-        <strong id="totalCarrito">$0</strong>
-      </div>
-      <button id="irCheckout" class="checkout-button" type="button"><span>Continuar pedido</span><span class="flecha">→</span></button>
-    </div>
-  </div>
 </div>
 
+
+</header>
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+===================================================== -->
+
+<main>
+
+
+<!-- =================================================
+     HERO
+================================================== -->
+
+<section class="hero">
+
+
+    <div class="hero-overlay"></div>
+
+
+    <div class="hero-content">
+
+
+        <span class="hero-tag">
+            HAMBURGUESAS A LA LLAMA
+        </span>
+
+
+        <h1>
+
+            Encendemos
+            <br>
+
+            <span>
+                tu antojo.
+            </span>
+
+        </h1>
+
+
+        <p>
+
+            Hamburguesas hechas a la llama,
+            <br class="hero-break">
+
+            con sabor que no se olvida.
+
+        </p>
+
+
+        <div class="hero-buttons">
+
+
+            <a
+                href="#menu"
+                class="hero-button"
+            >
+
+                <span>
+                    Pedir ahora
+                </span>
+
+                <span>
+                    →
+                </span>
+
+            </a>
+
+
+            <a
+                href="#info"
+                class="hero-link"
+            >
+
+                Conocé Flame Burger
+
+            </a>
+
+
+        </div>
+
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =================================================
+     MENÚ
+================================================== -->
+
+<section
+    id="menu"
+    class="menu-section"
+>
+
+
+    <div class="menu-header">
+
+
+        <div class="section-title">
+
+
+            <span>
+                NUESTRO MENÚ
+            </span>
+
+
+            <h2>
+                Elegí tu favorita.
+            </h2>
+
+
+            <p>
+                Todo preparado al momento.
+            </p>
+
+
+        </div>
+
+
+        <div class="menu-decoration">
+            🔥
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =================================================
+         CATEGORÍAS
+    ================================================== -->
+
+    <div
+        id="categoriasMenu"
+        class="categorias-menu"
+    >
+
+        <button
+            class="categoria-btn active"
+            data-categoria="todas"
+            type="button"
+        >
+            Todos
+        </button>
+
+    </div>
+
+
+
+    <!-- =================================================
+         PRODUCTOS
+    ================================================== -->
+
+    <div
+        id="productos"
+        class="productos-grid"
+    >
+
+        <div class="loading-productos">
+
+            <div class="loading-icon">
+                🔥
+            </div>
+
+            <p>
+                Cargando menú...
+            </p>
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =================================================
+     INFORMACIÓN
+================================================== -->
+
+<section
+    id="info"
+    class="info-section"
+>
+
+
+    <div class="info-container">
+
+
+        <div class="info-content">
+
+
+            <span class="info-label">
+                FLAME BURGER
+            </span>
+
+
+            <h2>
+
+                El fuego es
+                <br>
+
+                nuestro ingrediente.
+
+            </h2>
+
+
+            <p>
+
+                Burgers hechas con ingredientes seleccionados
+                y cocinadas a la llama para conseguir ese
+                sabor único que nos caracteriza.
+
+            </p>
+
+
+            <div class="info-details">
+
+
+                <div class="info-item">
+
+                    <span class="info-item-icon">
+                        📍
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Montevideo
+                        </strong>
+
+                        <span>
+                            Uruguay
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="info-item">
+
+                    <span class="info-item-icon">
+                        🔥
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Hecho a la llama
+                        </strong>
+
+                        <span>
+                            Siempre al momento
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+        <div class="info-fire">
+
+            <span>
+                🔥
+            </span>
+
+        </div>
+
+
+    </div>
+
+
+</section>
+
+
+</main>
+
+<!-- =====================================================
+     CARRITO
+===================================================== -->
+
+<div
+    id="carritoOverlay"
+    class="carrito-overlay"
+>
+
+
+<div class="carrito">
+
+
+    <!-- HEADER DEL CARRITO -->
+
+    <div class="carrito-header">
+
+
+        <div>
+
+            <span class="carrito-label">
+                TU PEDIDO
+            </span>
+
+
+            <h2>
+                Carrito
+            </h2>
+
+        </div>
+
+
+        <button
+            id="cerrarCarrito"
+            type="button"
+            aria-label="Cerrar carrito"
+        >
+
+            ×
+
+        </button>
+
+
+    </div>
+
+
+
+    <!-- PRODUCTOS DEL CARRITO -->
+
+    <div
+        id="itemsCarrito"
+        class="items-carrito"
+    ></div>
+
+
+
+    <!-- TOTAL -->
+
+    <div class="carrito-footer">
+
+
+        <div class="total-carrito">
+
+
+            <div>
+
+                <span>
+                    Total del pedido
+                </span>
+
+                <small>
+                    Impuestos incluidos
+                </small>
+
+            </div>
+
+
+            <strong id="totalCarrito">
+                $0
+            </strong>
+
+
+        </div>
+
+
+        <button
+            id="irCheckout"
+            class="checkout-button"
+            type="button"
+        >
+
+            <span>
+                Continuar pedido
+            </span>
+
+            <span>
+                →
+            </span>
+
+        </button>
+
+
+    </div>
+
+
+</div>
+
+
+</div>
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
 <footer class="footer">
-  <div class="footer-logo"><img src="../img/fondo.jpeg" alt="Flame Burger" class="footer-logo-image"></div>
-  <p class="footer-description">Hamburguesas a la llama · Montevideo</p>
-  <div class="footer-social">
-    <a href="https://www.instagram.com/flame_burguersss/" target="_blank" rel="noopener noreferrer" class="social-button instagram">
-      <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.600 8 4 4 0 0 1 16 11.400z"/><path d="M17.500 6.500h.01"/></svg>
-      <span>Instagram</span>
-    </a>
-    <a href="https://wa.me/59897429917" target="_blank" rel="noopener noreferrer" class="social-button whatsapp">
-      <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.500a8.400 8.400 0 0 1-.9 3.800 8.500 8.500 0 0 1-7.600 4.700 8.400 8.400 0 0 1-3.800-.9L3 21l1.900-5.700a8.400 8.400 0 0 1-.9-3.800 8.500 8.500 0 0 1 4.700-7.600 8.400 8.400 0 0 1 3.800-.9h.5a8.500 8.500 0 0 1 8 8z"/></svg>
-      <span>WhatsApp</span>
-    </a>
-  </div>
-  <div class="footer-line"></div>
-  <small>© 2026 Flame Burger. Todos los derechos reservados.</small>
+
+    <div class="footer-logo">
+
+        <img
+            src="../img/fondo.jpeg"
+            alt="Flame Burger"
+            class="footer-logo-image"
+        >
+
+    </div>
+
+
+    <p class="footer-description">
+        Hamburguesas a la llama · Montevideo
+    </p>
+
+
+    <!-- REDES SOCIALES -->
+
+    <div class="footer-social">
+
+        <!-- INSTAGRAM -->
+
+        <a
+            href="https://www.instagram.com/flame_burguersss/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-button instagram"
+        >
+
+            <span class="social-icon">
+                📸
+            </span>
+
+            <span>
+                Instagram
+            </span>
+
+        </a>
+
+
+        <!-- WHATSAPP -->
+
+        <a
+            href="https://wa.me/59897429917"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-button whatsapp"
+        >
+
+            <span class="social-icon">
+                💬
+            </span>
+
+            <span>
+                WhatsApp
+            </span>
+
+        </a>
+
+    </div>
+
+
+    <div class="footer-line"></div>
+
+
+    <small>
+        © 2026 Flame Burger. Todos los derechos reservados.
+    </small>
+
 </footer>
 
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
 <script src="js/menu.js"></script>
-<script src="js/efectos.js"></script>
+
 </body>
+
 </html>
