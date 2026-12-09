@@ -59,6 +59,7 @@ router.post("/crear", async (req, res) => {
                 SELECT
                     p.id,
                     p.total,
+                    p.costo_envio,
                     p.estado,
                     p.forma_pago,
                     c.nombre AS cliente_nombre,
@@ -166,6 +167,25 @@ router.post("/crear", async (req, res) => {
 
             }));
 
+
+        // =====================================================
+        // ENVÍO (DELIVERY)
+        // Mercado Pago cobra solo la suma de los items, así que el
+        // envío se agrega como un item más para que se sume al total.
+        // =====================================================
+
+        const costoEnvio =
+            Number(pedido.costo_envio || 0);
+
+        if (costoEnvio > 0) {
+            items.push({
+                id: "envio",
+                title: "Envío (delivery)",
+                quantity: 1,
+                currency_id: "UYU",
+                unit_price: costoEnvio
+            });
+        }
 
         // =====================================================
         // TOTAL
