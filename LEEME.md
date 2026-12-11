@@ -163,3 +163,37 @@ productos con precio y subtotal, envío y total.
 - Los precios salen de los que tenía el carrito al confirmar. El servidor
   sigue calculando el total real; el total del PDF es el que devolvió el
   servidor.
+
+
+---
+
+## 7. Envío cobrado por Mercado Pago + WhatsApp automático
+
+### Envío en Mercado Pago (arreglado)
+`routes/pagos.js` mandaba a Mercado Pago solo los productos; el envío
+quedaba fuera y MP cobraba de menos. Ahora el envío viaja como un item
+más ("Envío (delivery)"). Antes de crear el pago se verifica que la suma
+de items coincida con el total del pedido; si no coincide, se cobra el
+total del pedido como un único item, así nunca se cobra de más ni de menos.
+
+### WhatsApp automático al confirmar el pedido
+`utils/notificar.js` ya existía pero nadie lo llamaba. Ahora se dispara:
+
+- **Efectivo / tarjeta POS:** apenas se crea el pedido (`routes/pedidos.js`).
+- **Mercado Pago:** cuando se confirma el pago (`routes/pagos.js`), y una
+  sola vez aunque lleguen webhook, retorno y reconciliación juntos.
+
+Se envían dos mensajes: confirmación al cliente y, si definís
+`NOTIF_LOCAL_TELEFONO`, un aviso "Nuevo pedido" al WhatsApp del local.
+Si el envío falla, el pedido igual queda creado (solo se registra en el log).
+
+Configuración en `server/.env` (ver `server/.env.example`).
+Con `NOTIF_PROVIDER=off` (por defecto) no se envía nada y el mensaje
+se imprime en la consola del servidor para probar.
+
+WhatsApp exige plantillas aprobadas para escribirle a alguien que no te
+escribió en las últimas 24 h. Para producción hay que crear dos plantillas
+de 5 variables:
+
+- Cliente: {{1}} nombre, {{2}} número, {{3}} detalle, {{4}} total, {{5}} entrega
+- Local:   {{1}} número, {{2}} cliente y teléfono, {{3}} detalle, {{4}} total, {{5}} entrega

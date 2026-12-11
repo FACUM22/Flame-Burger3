@@ -3,6 +3,66 @@ const express = require("express");
 const router = express.Router();
 
 const pool = require("../database");
+const { notificarPedidoConfirmado } = require("../utils/notificar");
+
+
+// =====================================================
+// ITEMS PARA MERCADO PAGO
+//
+// Mercado Pago cobra la suma de los items, así que el envío
+// tiene que viajar como un item más. Si por algún motivo la
+// suma no coincide con el total guardado en la base (ej.: un
+// producto borrado después de pedir), se cobra el total del
+// pedido como un único item: nunca se cobra de más ni de menos.
+// =====================================================
+
+function aCentavos(n) {
+    return Math.round(Number(n || 0) * 100);
+}
+
+function armarItemsMP(detalles, costoEnvio, total, pedidoId) {
+
+    const items = detalles.map((d) => ({
+        id: String(d.producto_id),
+        title: d.nombre,
+        quantity: Number(d.cantidad),
+        currency_id: "UYU",
+        unit_price: Number(d.precio_unitario)
+    }));
+
+    if (aCentavos(costoEnvio) > 0) {
+        items.push({
+            id: "envio",
+            title: "Envío (delivery)",
+            quantity: 1,
+            currency_id: "UYU",
+            unit_price: Number(Number(costoEnvio).toFixed(2))
+        });
+    }
+
+    const sumaCentavos = items.reduce(
+        (acc, i) => acc + aCentavos(i.unit_price) * i.quantity, 0
+    );
+
+    if (sumaCentavos !== aCentavos(total)) {
+
+        console.warn(
+            `⚠️ Pedido ${pedidoId}: items MP (${sumaCentavos / 100}) ` +
+            `no coinciden con el total (${Number(total)}). ` +
+            "Se cobra el total como un solo item."
+        );
+
+        return [{
+            id: `pedido-${pedidoId}`,
+            title: `Pedido Flame Burger #${pedidoId}`,
+            quantity: 1,
+            currency_id: "UYU",
+            unit_price: Number(Number(total).toFixed(2))
+        }];
+    }
+
+    return items;
+}
 
 
 // =====================================================
@@ -61,6 +121,7 @@ router.post("/crear", async (req, res) => {
                     p.total,
                     p.estado,
                     p.forma_pago,
+                    p.costo_envio,
                     c.nombre AS cliente_nombre,
                     c.telefono,
                     c.direccion
@@ -141,30 +202,12 @@ router.post("/crear", async (req, res) => {
         // =====================================================
 
         const items =
-            detalles.rows.map(producto => ({
-
-                id:
-                    String(
-                        producto.producto_id
-                    ),
-
-                title:
-                    producto.nombre,
-
-                quantity:
-                    Number(
-                        producto.cantidad
-                    ),
-
-                currency_id:
-                    "UYU",
-
-                unit_price:
-                    Number(
-                        producto.precio_unitario
-                    )
-
-            }));
+            armarItemsMP(
+                detalles.rows,
+                pedido.costo_envio,
+                pedido.total,
+                id
+            );
 
 
         // =====================================================
@@ -626,6 +669,12 @@ async function marcarPedidoPagado(pedidoId) {
             `✅ Pedido #${numero} (id ${pedidoId}) confirmado por Mercado Pago.`
         );
 
+        // Solo gana esta rama quien pasó el pedido de en_proceso_pago
+        // a nuevo, así que el aviso sale una única vez aunque lleguen
+        // el webhook, el retorno y la reconciliación a la vez.
+        // No se espera: la notificación nunca debe frenar la confirmación.
+        notificarPedidoConfirmado(pedidoId).catch(() => {});
+
         return true;
 
     } catch (error) {
@@ -792,3 +841,4 @@ router.post("/webhook", async (req, res) => {
 
 module.exports = router;
 module.exports.reconciliarPedidosPendientes = reconciliarPedidosPendientes;
+module.exports.armarItemsMP = armarItemsMP;

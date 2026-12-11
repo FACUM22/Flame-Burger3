@@ -28,6 +28,16 @@
 //     La plantilla debe tener 5 variables en este orden:
 //     {{1}}=nombre {{2}}=numero {{3}}=detalle {{4}}=total {{5}}=entrega
 //
+//   Aviso al local (opcional): copia del pedido al WhatsApp del negocio
+//     NOTIF_LOCAL_TELEFONO        número del local, ej: 59897429917
+//     TWILIO_CONTENT_SID_LOCAL    plantilla de Twilio para el local
+//     META_WA_TEMPLATE_LOCAL      plantilla de Meta para el local
+//     Las plantillas del local llevan 5 variables en este orden:
+//     {{1}}=numero {{2}}=cliente y teléfono {{3}}=detalle
+//     {{4}}=total {{5}}=entrega
+//     (sin plantilla, solo funciona en el sandbox de Twilio o si el
+//     local le escribió al número del negocio en las últimas 24 h)
+//
 //   Datos del local para el texto del mensaje (opcionales):
 //     LOCAL_NOMBRE      (por defecto "Flame Burger")
 //     LOCAL_DIRECCION   (por defecto "San Martín 5306")
@@ -183,9 +193,60 @@ function armarMensaje(pedido) {
 }
 
 // -----------------------------------------------------
+// Mensaje para el local (dueño / cocina)
+// -----------------------------------------------------
+function armarMensajeLocal(pedido) {
+
+    const esDelivery = pedido.tipo_entrega === "delivery";
+
+    const entrega = esDelivery
+        ? `Delivery a ${pedido.cliente_direccion || "ubicación marcada en el mapa"}`
+        : "Retiro en el local";
+
+    const cliente =
+        `${pedido.cliente_nombre || "Sin nombre"} (${pedido.cliente_telefono || "sin teléfono"})`;
+
+    const lineas = [
+        `🔔 *Nuevo pedido #${pedido.numero}*`,
+        `Cliente: ${cliente}`,
+        "",
+        ...pedido.items.map((i) => `• ${i.cantidad}x ${i.nombre}`)
+    ];
+
+    if (esDelivery) {
+        lineas.push(
+            Number(pedido.costo_envio) > 0
+                ? `Envío: ${formatoPesos(pedido.costo_envio)}`
+                : "Envío: gratis"
+        );
+    }
+
+    lineas.push(
+        `Total: ${formatoPesos(pedido.total)}`,
+        `Pago: ${FORMAS_PAGO[pedido.forma_pago] || pedido.forma_pago}`,
+        `Entrega: ${entrega}`
+    );
+
+    if (pedido.observaciones && pedido.observaciones.trim()) {
+        lineas.push(`Comentarios: ${pedido.observaciones.trim()}`);
+    }
+
+    return {
+        texto: lineas.join("\n"),
+        variables: [
+            String(pedido.numero),
+            cliente,
+            pedido.items.map((i) => `${i.cantidad}x ${i.nombre}`).join(", "),
+            formatoPesos(pedido.total),
+            entrega
+        ]
+    };
+}
+
+// -----------------------------------------------------
 // Proveedores
 // -----------------------------------------------------
-async function enviarTwilio(telefonoIntl, mensaje) {
+async function enviarTwilio(telefonoIntl, mensaje, contentSid = process.env.TWILIO_CONTENT_SID) {
 
     const sid = process.env.TWILIO_ACCOUNT_SID;
     const token = process.env.TWILIO_AUTH_TOKEN;
@@ -202,8 +263,8 @@ async function enviarTwilio(telefonoIntl, mensaje) {
         To: (esWhatsApp ? "whatsapp:" : "") + "+" + telefonoIntl
     });
 
-    if (esWhatsApp && process.env.TWILIO_CONTENT_SID) {
-        body.set("ContentSid", process.env.TWILIO_CONTENT_SID);
+    if (esWhatsApp && contentSid) {
+        body.set("ContentSid", contentSid);
         body.set(
             "ContentVariables",
             JSON.stringify(
@@ -236,11 +297,10 @@ async function enviarTwilio(telefonoIntl, mensaje) {
     }
 }
 
-async function enviarMeta(telefonoIntl, mensaje) {
+async function enviarMeta(telefonoIntl, mensaje, plantilla = process.env.META_WA_TEMPLATE) {
 
     const token = process.env.META_WA_TOKEN;
     const phoneId = process.env.META_WA_PHONE_ID;
-    const plantilla = process.env.META_WA_TEMPLATE;
 
     if (!token || !phoneId || !plantilla) {
         throw new Error("Faltan META_WA_TOKEN / META_WA_PHONE_ID / META_WA_TEMPLATE.");
@@ -288,6 +348,17 @@ async function enviarMeta(telefonoIntl, mensaje) {
 // -----------------------------------------------------
 // API pública
 // -----------------------------------------------------
+async function enviar(proveedor, telefonoIntl, mensaje, plantillas) {
+
+    if (proveedor === "twilio") {
+        await enviarTwilio(telefonoIntl, mensaje, plantillas.twilio);
+    } else if (proveedor === "meta") {
+        await enviarMeta(telefonoIntl, mensaje, plantillas.meta);
+    } else {
+        throw new Error(`NOTIF_PROVIDER desconocido: "${proveedor}"`);
+    }
+}
+
 async function notificarPedidoConfirmado(pedidoId) {
 
     try {
@@ -306,35 +377,69 @@ async function notificarPedidoConfirmado(pedidoId) {
             return false;
         }
 
-        const mensaje = armarMensaje(pedido);
+        const msgCliente = armarMensaje(pedido);
+        const msgLocal = armarMensajeLocal(pedido);
 
         if (proveedor === "off") {
             console.log(
-                `📨 [NOTIF_PROVIDER=off] Mensaje del pedido #${pedido.numero} (no enviado):\n${mensaje.texto}`
+                `📨 [NOTIF_PROVIDER=off] Mensaje del pedido #${pedido.numero} (no enviado):\n${msgCliente.texto}`
             );
             return false;
         }
 
-        const telefono = normalizarTelefono(pedido.cliente_telefono);
+        let enviadoCliente = false;
 
-        if (!telefono) {
-            console.warn(
-                `Notificación: teléfono inválido en el pedido #${pedido.numero}: "${pedido.cliente_telefono}"`
+        // --- al cliente
+        try {
+
+            const tel = normalizarTelefono(pedido.cliente_telefono);
+
+            if (!tel) {
+                console.warn(
+                    `Notificación: teléfono inválido en el pedido #${pedido.numero}: "${pedido.cliente_telefono}"`
+                );
+            } else {
+                await enviar(proveedor, tel, msgCliente, {
+                    twilio: process.env.TWILIO_CONTENT_SID,
+                    meta: process.env.META_WA_TEMPLATE
+                });
+                enviadoCliente = true;
+                console.log(`📨 Confirmación del pedido #${pedido.numero} enviada al cliente.`);
+            }
+
+        } catch (error) {
+            console.error(
+                `❌ No se pudo avisar al cliente del pedido #${pedido.numero}:`,
+                error.message
             );
-            return false;
         }
 
-        if (proveedor === "twilio") {
-            await enviarTwilio(telefono, mensaje);
-        } else if (proveedor === "meta") {
-            await enviarMeta(telefono, mensaje);
-        } else {
-            console.warn(`Notificación: NOTIF_PROVIDER desconocido: "${proveedor}"`);
-            return false;
+        // --- al local (opcional)
+        if (process.env.NOTIF_LOCAL_TELEFONO) {
+
+            try {
+
+                const telLocal = normalizarTelefono(process.env.NOTIF_LOCAL_TELEFONO);
+
+                if (!telLocal) {
+                    console.warn("Notificación: NOTIF_LOCAL_TELEFONO no es un número válido.");
+                } else {
+                    await enviar(proveedor, telLocal, msgLocal, {
+                        twilio: process.env.TWILIO_CONTENT_SID_LOCAL,
+                        meta: process.env.META_WA_TEMPLATE_LOCAL
+                    });
+                    console.log(`📨 Aviso del pedido #${pedido.numero} enviado al local.`);
+                }
+
+            } catch (error) {
+                console.error(
+                    `❌ No se pudo avisar al local del pedido #${pedido.numero}:`,
+                    error.message
+                );
+            }
         }
 
-        console.log(`📨 Confirmación del pedido #${pedido.numero} enviada.`);
-        return true;
+        return enviadoCliente;
 
     } catch (error) {
 
@@ -349,5 +454,6 @@ async function notificarPedidoConfirmado(pedidoId) {
 module.exports = {
     notificarPedidoConfirmado,
     normalizarTelefono,
-    armarMensaje
+    armarMensaje,
+    armarMensajeLocal
 };

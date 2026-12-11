@@ -5,6 +5,7 @@ const router = express.Router();
 const pool = require("../database");
 
 const { calcularDistanciaKm } = require("../utils/distancia");
+const { notificarPedidoConfirmado } = require("../utils/notificar");
 
 // =====================================================
 // ESTADOS PERMITIDOS
@@ -597,6 +598,18 @@ try {
             pedido.creado_en
 
     });
+
+
+    // =================================================
+    // AVISO POR WHATSAPP (efectivo / tarjeta POS)
+    // Los de Mercado Pago avisan cuando se confirma el pago
+    // (routes/pagos.js). Se hace después de responder y sin
+    // esperar: si falla, el pedido igual quedó creado.
+    // =================================================
+
+    if (estadoInicial === "nuevo") {
+        notificarPedidoConfirmado(pedido.id).catch(() => {});
+    }
 
 
 } catch (error) {
